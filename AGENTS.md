@@ -38,6 +38,8 @@ This project contains personal shell and tool configuration intended to be check
 
 `kd-rm-error` deletes pods in phase `Failed` (including Error and Evicted), and `kd-rm-completed` deletes pods in phase `Succeeded` (Completed). Both use `sc_helper_kube_delete_finished`, accept no extra arguments, and operate only in the current kubectl context and namespace (or `default` when unset). They do not delete running pods such as CrashLoopBackOff. `kd-rm-evicted` remains restricted to evicted pods.
 
+The fallback `_get_comp_words_by_ref` in `.dot/completion` must interpret positional output names (`cur`, `prev`, `words`, `cword`) by name, in any order or subset; explicit `-c`, `-p`, `-w`, and `-i` flags support custom output names. Git uses `cur words cword prev`.
+
 ## Local Ad Hoc Entries
 
 Before adding or updating local aliases or functions, read [`.dot/AGENTS.md`](./.dot/AGENTS.md). It defines placement, preservation, Git exclusion, validation, and shell-loading rules for `adhoc_aliases` and `adhoc_functions` beside it. Keep those instructions in that tracked file so they are available at `~/.dot/AGENTS.md` after the home checkout is synchronized.

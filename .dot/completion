@@ -132,10 +132,18 @@ if ! declare -F _get_comp_words_by_ref >/dev/null 2>&1; then
       esac
     done
 
-    [ "$#" -gt 0 ] && cur_var="$1" && shift
-    [ "$#" -gt 0 ] && prev_var="$1" && shift
-    [ "$#" -gt 0 ] && words_var="$1" && shift
-    [ "$#" -gt 0 ] && cword_var="$1" && shift
+    # Positional arguments name the requested outputs, in any order.
+    # Git requests: cur words cword prev; other tools may request subsets.
+    while [ "$#" -gt 0 ]; do
+      case "$1" in
+        cur) cur_var=cur ;;
+        prev) prev_var=prev ;;
+        words) words_var=words ;;
+        cword) cword_var=cword ;;
+        *) return 2 ;;
+      esac
+      shift
+    done
 
     completion_words=("${COMP_WORDS[@]}")
     word_index="${COMP_CWORD:-0}"
