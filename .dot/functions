@@ -224,10 +224,21 @@ EOF
 sc_helper_kubeconfig_init() {
   local default_kubeconfig kubeconfig_dir kubeconfig_file kubeconfig_files=""
 
-  # Respect an explicit kubeconfig selection inherited by this shell.
-  [ -z "${KUBECONFIG:-}" ] || return 0
-
   kubeconfig_dir="${HOME}/.dot/files/kubeconfig"
+  default_kubeconfig="${HOME}/.kube/config"
+  # Refresh dot-managed selections, including lists inherited before the Szew rename.
+  if [ -n "${KUBECONFIG:-}" ]; then
+    local inherited
+    local -a paths
+    IFS=: read -r -a paths <<< "$KUBECONFIG"
+    for inherited in "${paths[@]}"; do
+      case "$inherited" in
+        "$default_kubeconfig") [ "${#paths[@]}" -gt 1 ] || return 0 ;;
+        "$kubeconfig_dir/"*.yaml) ;;
+        *) return 0 ;;
+      esac
+    done
+  fi
   local selection="${HOME}/.dot/files/kubeconfig-selected" selected
   if [ -f "$selection" ] && [ -r "$selection" ] && IFS= read -r selected < "$selection"; then
     case "$selected" in
@@ -243,7 +254,7 @@ sc_helper_kubeconfig_init() {
     esac
   fi
 
-  default_kubeconfig="${HOME}/.kube/config"
+  if [ -n "${KUBECONFIG:-}" ]; then return 0; fi
 
   if [ -f "${default_kubeconfig}" ] && [ -r "${default_kubeconfig}" ]; then
     kubeconfig_files="${default_kubeconfig}"
@@ -264,6 +275,15 @@ sc_helper_kubeconfig_init() {
 
   [ -n "${kubeconfig_files}" ] || return 0
   export KUBECONFIG="${kubeconfig_files}"
+}
+
+sc_helper_kubeconfig_prompt_init() {
+  [[ $- == *i* ]] || return 0
+  sc_helper_bash_hooks_init
+  case " ${precmd_functions[*]:-} " in
+    *" sc_helper_kubeconfig_init "*) ;;
+    *) precmd_functions+=(sc_helper_kubeconfig_init) ;;
+  esac
 }
 
 sc_helper_kubeconfig_select() {

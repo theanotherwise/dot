@@ -9,3 +9,4 @@ sc_helper_kubeconfig_init
 sc_helper_zoxide_init
 sc_helper_fzf_init
 sc_helper_atuin_init
+sc_helper_kubeconfig_prompt_init
