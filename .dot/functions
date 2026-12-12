@@ -251,20 +251,8 @@ sc_helper_kubeconfig_init() {
   export KUBECONFIG="${kubeconfig_files}"
 }
 
-sc_helper_kubeconfig_rke2_ural() {
-  local kubeconfig_file="${HOME}/.dot/files/kubeconfig/rke2.yaml"
-
-  if [ ! -f "${kubeconfig_file}" ] || [ ! -r "${kubeconfig_file}" ]; then
-    printf "Kubeconfig is not readable: %s\n" "${kubeconfig_file}" >&2
-    return 1
-  fi
-
-  export KUBECONFIG="${kubeconfig_file}"
-  printf "KUBECONFIG=%s\n" "${KUBECONFIG}"
-}
-
-sc_helper_kubeconfig_local_szew() {
-  local kubeconfig_file="${HOME}/.dot/files/kubeconfig/local-szew.yaml"
+sc_helper_kubeconfig_select() {
+  local kubeconfig_file="${HOME}/.dot/files/kubeconfig/$1.yaml"
 
   if [ ! -f "${kubeconfig_file}" ] || [ ! -r "${kubeconfig_file}" ]; then
     printf "Kubeconfig is not readable: %s\n" "${kubeconfig_file}" >&2
