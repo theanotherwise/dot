@@ -367,8 +367,8 @@ sc_helper_bashrc_kube_label_from_file() {
     }
 
     function save_entry() {
-      if (entry_name != "" && entry_namespace != "") {
-        namespaces[entry_name] = entry_namespace
+      if (entry_name != "") {
+        namespaces[entry_name] = (entry_namespace == "" ? "default" : entry_namespace)
       }
     }
 
@@ -412,8 +412,8 @@ sc_helper_bashrc_kube_label_from_file() {
     END {
       save_entry()
       if (current != "") {
-        if (namespaces[current] != "") {
-          print current "/" namespaces[current]
+        if (current in namespaces) {
+          print current "\t" namespaces[current]
         } else {
           print current
         }
@@ -423,7 +423,7 @@ sc_helper_bashrc_kube_label_from_file() {
 }
 
 sc_helper_bashrc_kube() {
-  local cache_age cache_seconds columns kube_file kube_label now
+  local cache_age cache_seconds columns kube_file kube_label now context namespace width
 
   SC_BASHRC_KUBE_CONFIG_FILE=""
   sc_helper_bashrc_kube_config_file >/dev/null || return 0
@@ -457,11 +457,22 @@ sc_helper_bashrc_kube() {
   esac
   [ "${columns}" -gt 1 ] || columns=80
 
-  if [ "${#kube_label}" -ge "${columns}" ]; then
-    kube_label="${kube_label:0:$((columns - 1))}"
+  width=$((columns - 2))
+  [ "${width}" -gt 0 ] || return 0
+  if [[ "${kube_label}" != *$'\t'* ]]; then
+    printf "%*s\r" "${width}" "${kube_label:0:width}"
+    return
   fi
 
-  printf "%*s\r" "$((columns - 1))" "${kube_label}"
+  context="${kube_label%$'\t'*}"
+  namespace="${kube_label##*$'\t'}"
+  # Count visible characters only, leaving room for the namespace and separator.
+  if (( width <= ${#namespace} + 3 )); then
+    printf "\033[1;36m%*s\033[0m\r" "${width}" "${namespace:0:width}"
+  else
+    width=$((width - ${#namespace} - 3))
+    printf "%*s\033[0m / \033[1;36m%s\033[0m\r" "${width}" "${context:0:width}" "${namespace}"
+  fi
 }
 
 :

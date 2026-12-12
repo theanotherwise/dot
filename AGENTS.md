@@ -24,6 +24,8 @@ This project contains personal shell and tool configuration intended to be check
 
 ## Placement Rules
 
+The right prompt shows `context / namespace` from the local kubeconfig, using `default` for a matched context without a namespace. Keep the namespace visible ahead of the context on narrow terminals and measure alignment without ANSI color codes.
+
 - [`.bash_profile`](./.bash_profile) should stay limited to login-shell environment setup: `PATH`, exported build/runtime defaults, and loading [`.bashrc`](./.bashrc). Do not put aliases, reusable functions, completions, prompt logic, or tool-specific initialization blocks here.
 - [`README.md`](./README.md) should stay limited to initializing this repository in a home directory. Do not put shell file role descriptions, Git identity usage, AI/editor policies, operational rules, or other project documentation here; keep those details in this [AGENTS.md](./AGENTS.md).
 - [`init.sh`](./init.sh) must remain safe to rerun after the home checkout's `.git` directory is removed. It may replace paths tracked by this repository with `origin/main`, but it must preserve unrelated and ignored files in the user's home directory and repair stale submodule metadata before invoking [`.dot/setup`](./.dot/setup).
