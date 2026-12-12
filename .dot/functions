@@ -227,8 +227,23 @@ sc_helper_kubeconfig_init() {
   # Respect an explicit kubeconfig selection inherited by this shell.
   [ -z "${KUBECONFIG:-}" ] || return 0
 
-  default_kubeconfig="${HOME}/.kube/config"
   kubeconfig_dir="${HOME}/.dot/files/kubeconfig"
+  local selection="${HOME}/.dot/files/kubeconfig-selected" selected
+  if [ -f "$selection" ] && [ -r "$selection" ] && IFS= read -r selected < "$selection"; then
+    case "$selected" in
+      ""|*[!a-zA-Z0-9._-]*) ;;
+      *)
+        kubeconfig_file="$kubeconfig_dir/$selected.yaml"
+        if [ -f "$kubeconfig_file" ] && [ -r "$kubeconfig_file" ]; then
+          export KUBECONFIG="$kubeconfig_file"
+          return 0
+        fi
+        printf 'Saved kubeconfig unavailable: %s. Using automatic discovery.\n' "$kubeconfig_file" >&2
+        ;;
+    esac
+  fi
+
+  default_kubeconfig="${HOME}/.kube/config"
 
   if [ -f "${default_kubeconfig}" ] && [ -r "${default_kubeconfig}" ]; then
     kubeconfig_files="${default_kubeconfig}"
@@ -252,6 +267,10 @@ sc_helper_kubeconfig_init() {
 }
 
 sc_helper_kubeconfig_select() {
+  local selection="${HOME}/.dot/files/kubeconfig-selected" tmp
+  case "${1:-}" in
+    ""|*[!a-zA-Z0-9._-]*) return 2 ;;
+  esac
   local kubeconfig_file="${HOME}/.dot/files/kubeconfig/$1.yaml"
 
   if [ ! -f "${kubeconfig_file}" ] || [ ! -r "${kubeconfig_file}" ]; then
@@ -259,6 +278,12 @@ sc_helper_kubeconfig_select() {
     return 1
   fi
 
+  # Publish a complete selection even when several terminals switch at once.
+  tmp="$(mktemp "$selection.XXXXXX")" || return 1
+  if ! printf '%s\n' "$1" > "$tmp" || ! command mv -f "$tmp" "$selection"; then
+    command rm -f "$tmp"
+    return 1
+  fi
   export KUBECONFIG="${kubeconfig_file}"
   printf "KUBECONFIG=%s\n" "${KUBECONFIG}"
 }

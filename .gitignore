@@ -16,6 +16,8 @@
 /.dot/adhoc_aliases
 /.dot/adhoc_functions
 .dot/cache/
+/.dot/files/kubeconfig-selected
+/.dot/files/kubeconfig-selected.??????
 .dot/files/kubeconfig/*
 !.dot/files/kubeconfig/.keep
 !.bash_hooks
